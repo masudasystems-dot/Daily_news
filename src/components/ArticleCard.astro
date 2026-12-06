@@ -1,0 +1,35 @@
+---
+import TagBadge from './TagBadge.astro';
+import { extractExcerpt, formatDateJP, withBase, type PostEntry } from '../utils/posts';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const dateStr = formatDateJP(post.data.date);
+const excerpt = post.data.description || extractExcerpt(post.body, 145);
+const tagsNormalized = post.data.tags.map((t) => t.toLowerCase()).join(',');
+const searchText = `${post.data.title} ${excerpt} ${post.data.tags.join(' ')}`.toLowerCase();
+---
+
+<article
+  class="article-card"
+  data-post-card
+  data-tags={tagsNormalized}
+  data-search={searchText}
+>
+  <div>
+    <div class="article-meta">
+      <time datetime={dateStr}>{dateStr}</time>
+      <span class="meta-pill">⏱ {post.data.readingTime}</span>
+    </div>
+    <h2 class="article-title">
+      <a href={withBase(`/posts/${post.id}/`)}>{post.data.title}</a>
+    </h2>
+    <p class="article-excerpt">{excerpt}</p>
+  </div>
+  <div class="article-tags">
+    {post.data.tags.map((tag) => <TagBadge tag={tag} />)}
+  </div>
+</article>

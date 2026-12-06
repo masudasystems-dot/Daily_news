@@ -1,0 +1,109 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagBadge from '../../components/TagBadge.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { formatDateJP, getSortedPosts, withBase, type PostEntry } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  newerPost: PostEntry | null;
+  olderPost: PostEntry | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content, headings } = await render(post);
+const dateStr = formatDateJP(post.data.date);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  currentPath="post"
+>
+  <div class="article-layout">
+    <article class="article-shell">
+      <nav class="breadcrumb" aria-label="パンくずリスト">
+        <a href={withBase('/')}>記事一覧</a>
+        <span>/</span>
+        <span>{dateStr}</span>
+      </nav>
+
+      <header class="article-header">
+        <div class="article-meta">
+          <time datetime={dateStr}>{dateStr}</time>
+          <span class="meta-pill">⏱ {post.data.readingTime}</span>
+        </div>
+        <h1>{post.data.title}</h1>
+        <div class="article-tags">
+          {post.data.tags.map((tag) => <TagBadge tag={tag} />)}
+        </div>
+      </header>
+
+      <div class="prose" id="article-prose">
+        <Content />
+      </div>
+
+      {(newerPost || olderPost) && (
+        <nav class="post-nav" aria-label="前後の記事">
+          {newerPost ? (
+            <a href={withBase(`/posts/${newerPost.id}/`)} class="post-nav-card">
+              <span class="post-nav-label">← 新しい記事</span>
+              <strong>{newerPost.data.title}</strong>
+            </a>
+          ) : <div />}
+          {olderPost && (
+            <a href={withBase(`/posts/${olderPost.id}/`)} class="post-nav-card">
+              <span class="post-nav-label">前の記事 →</span>
+              <strong>{olderPost.data.title}</strong>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    <TableOfContents headings={headings} />
+  </div>
+
+  <script is:inline>
+    (function () {
+      const blocks = document.querySelectorAll('#article-prose pre.astro-code');
+      blocks.forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+              btn.textContent = 'Copy';
+            }, 1600);
+          } catch {
+            btn.textContent = 'Failed';
+          }
+        });
+        wrapper.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

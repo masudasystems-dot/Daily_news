@@ -1,0 +1,23 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const visibleHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{visibleHeadings.length > 0 && (
+  <aside class="toc-sidebar" aria-label="目次">
+    <p class="toc-title">On This Page</p>
+    <ul class="toc-list">
+      {visibleHeadings.map((heading) => (
+        <li class={`toc-item depth-${heading.depth}`}>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

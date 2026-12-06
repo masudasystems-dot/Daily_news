@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { collectTags, getSortedPosts } from '../utils/posts';
+
+const posts = await getSortedPosts();
+const tags = collectTags(posts);
+const latestDate = posts[0]
+  ? posts[0].data.date.toISOString().slice(0, 10)
+  : '---';
+---
+
+<BaseLayout title="Embedded Circuit Daily" currentPath="home">
+  <section class="hero">
+    <span class="hero-eyebrow">Daily Embedded &amp; Hardware Engineering KB</span>
+    <h1>組み込み・電子工作 実践技術ナレッジベース</h1>
+    <p class="hero-desc">
+      ESP32 / STM32・KiCad 回路・電源設計・モーター制御・デジタル音声処理など、一次データシートと最新技術動向に基づく中級者向けディープダイブと実践コラムを毎日 07:00 JST に蓄積します。
+    </p>
+    <div class="hero-stats">
+      <span>蓄積記事数: <strong>{posts.length}</strong> 本</span>
+      <span>登録タグ数: <strong>{tags.length}</strong> 種</span>
+      <span>最終更新: <strong>{latestDate}</strong></span>
+    </div>
+  </section>
+
+  <section class="filter-panel" aria-label="記事検索とタグフィルタ">
+    <div class="filter-top">
+      <div class="search-input-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          id="post-search-input"
+          class="search-input"
+          placeholder="キーワード・IC名・タグで検索（例: ESP32-P4, Buck）"
+          aria-label="記事キーワード検索"
+        />
+      </div>
+      <div class="filter-count" id="filter-status">
+        表示中: {posts.length} / {posts.length} 件
+      </div>
+    </div>
+
+    <div class="tag-filter-list" role="group" aria-label="技術タグフィルタ">
+      <button type="button" class="tag-chip is-active" data-tag-filter="__all__">
+        すべて <span class="tag-chip-count">{posts.length}</span>
+      </button>
+      {tags.map((item) => (
+        <button
+          type="button"
+          class="tag-chip"
+          data-tag-filter={item.tag.toLowerCase()}
+        >
+          #{item.tag} <span class="tag-chip-count">{item.count}</span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="article-grid" id="article-grid" aria-label="記事一覧">
+    {posts.map((post) => <ArticleCard post={post} />)}
+  </section>
+
+  <div class="empty-state" id="empty-filter-state" hidden>
+    条件に一致する記事がありません。検索キーワードまたはタグフィルタを解除してください。
+  </div>
+
+  <script is:inline>
+    (function () {
+      const searchInput = document.getElementById('post-search-input');
+      const tagButtons = Array.from(document.querySelectorAll('[data-tag-filter]'));
+      const cards = Array.from(document.querySelectorAll('[data-post-card]'));
+      const statusEl = document.getElementById('filter-status');
+      const emptyEl = document.getElementById('empty-filter-state');
+
+      let activeTag = '__all__';
+
+      function applyFilter() {
+        const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        for (const card of cards) {
+          const cardTags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+          const cardSearch = card.getAttribute('data-search') || '';
+          const matchTag = activeTag === '__all__' || cardTags.includes(activeTag);
+          const matchQuery = !query || cardSearch.includes(query);
+          const show = matchTag && matchQuery;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = `表示中: ${visibleCount} / ${cards.length} 件`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visibleCount > 0;
+        }
+      }
+
+      for (const btn of tagButtons) {
+        btn.addEventListener('click', () => {
+          activeTag = btn.getAttribute('data-tag-filter') || '__all__';
+          for (const b of tagButtons) {
+            b.classList.toggle('is-active', b === btn);
+          }
+          applyFilter();
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+    })();
+  </script>
+</BaseLayout>

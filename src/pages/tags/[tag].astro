@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { collectTags, getSortedPosts, withBase, type PostEntry } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+  const tags = collectTags(posts);
+
+  return tags.map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: {
+      tagLabel: tag,
+      filteredPosts: posts.filter((post) =>
+        post.data.tags.some((t) => t.trim().toLowerCase() === slug)
+      ),
+    },
+  }));
+}
+
+interface Props {
+  tagLabel: string;
+  filteredPosts: PostEntry[];
+}
+
+const { tagLabel, filteredPosts } = Astro.props;
+---
+
+<BaseLayout title={`#${tagLabel} の記事一覧`} currentPath="tags">
+  <section class="hero">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href={withBase('/')}>記事一覧</a>
+      <span>/</span>
+      <a href={withBase('/tags/')}>タグ一覧</a>
+      <span>/</span>
+      <span>#{tagLabel}</span>
+    </nav>
+    <h1>#{tagLabel}</h1>
+    <p class="hero-desc">
+      タグ「<strong>#{tagLabel}</strong>」が付与された技術記事・実践コラム（全 {filteredPosts.length} 件）
+    </p>
+  </section>
+
+  <section class="article-grid" aria-label={`${tagLabel} の記事一覧`}>
+    {filteredPosts.map((post) => <ArticleCard post={post} />)}
+  </section>
+</BaseLayout>

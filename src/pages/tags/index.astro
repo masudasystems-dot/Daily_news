@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getSortedPosts, slugifyTag, withBase } from '../../utils/posts';
+
+const posts = await getSortedPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout title="タグ一覧" currentPath="tags">
+  <section class="hero">
+    <span class="hero-eyebrow">Taxonomy &amp; Index</span>
+    <h1>技術タグ一覧</h1>
+    <p class="hero-desc">
+      マイコンアーキテクチャ、電源・アナログ回路、PCB レイアウト、通信プロトコルなどの技術タグから過去の記事を体系的に振り返れます。
+    </p>
+  </section>
+
+  <section class="tag-directory-grid" aria-label="技術タグ一覧">
+    {tags.map((item) => (
+      <a
+        href={withBase(`/tags/${slugifyTag(item.tag)}/`)}
+        class="tag-directory-card"
+      >
+        <span>#{item.tag}</span>
+        <span class="tag-directory-count">{item.count}</span>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

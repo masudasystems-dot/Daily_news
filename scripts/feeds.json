@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Hackaday",
+    "url": "https://hackaday.com/blog/feed/",
+    "category": "maker-hardware",
+    "priority": 1
+  },
+  {
+    "name": "CNX Software",
+    "url": "https://www.cnx-software.com/feed/",
+    "category": "embedded-mcu",
+    "priority": 1
+  },
+  {
+    "name": "Espressif Blog",
+    "url": "https://blog.espressif.com/feed",
+    "category": "vendor-espressif",
+    "priority": 1
+  },
+  {
+    "name": "EE Times",
+    "url": "https://www.eetimes.com/feed/",
+    "category": "industry-ee",
+    "priority": 2
+  },
+  {
+    "name": "Electronics-Lab",
+    "url": "https://www.electronics-lab.com/feed/",
+    "category": "circuits-boards",
+    "priority": 2
+  },
+  {
+    "name": "Embedded.com",
+    "url": "https://www.embedded.com/feed/",
+    "category": "embedded-design",
+    "priority": 2
+  },
+  {
+    "name": "Adafruit Blog",
+    "url": "https://blog.adafruit.com/feed/",
+    "category": "maker-sensors",
+    "priority": 3
+  },
+  {
+    "name": "Raspberry Pi News",
+    "url": "https://www.raspberrypi.com/news/feed/",
+    "category": "vendor-rpi",
+    "priority": 3
+  }
+]

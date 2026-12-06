@@ -1,0 +1,38 @@
+<button
+  type="button"
+  class="theme-toggle"
+  id="theme-toggle-btn"
+  aria-label="カラーテーマを切り替え"
+>
+  <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+  <span id="theme-toggle-label">Dark</span>
+</button>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('theme-toggle-btn');
+    const icon = document.getElementById('theme-toggle-icon');
+    const label = document.getElementById('theme-toggle-label');
+    if (!btn || !icon || !label) return;
+
+    function syncLabel(theme) {
+      if (theme === 'dark') {
+        icon.textContent = '☀';
+        label.textContent = 'Light';
+      } else {
+        icon.textContent = '☾';
+        label.textContent = 'Dark';
+      }
+    }
+
+    syncLabel(document.documentElement.getAttribute('data-theme') || 'light');
+
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('ecd-theme', next);
+      syncLabel(next);
+    });
+  })();
+</script>
