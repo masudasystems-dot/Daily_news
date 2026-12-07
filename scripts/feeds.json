@@ -13,7 +13,7 @@
   },
   {
     "name": "Espressif Blog",
-    "url": "https://blog.espressif.com/feed",
+    "url": "https://developer.espressif.com/blog/index.xml",
     "category": "vendor-espressif",
     "priority": 1
   },
